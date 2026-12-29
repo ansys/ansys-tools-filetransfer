@@ -126,8 +126,8 @@ class Client:
 
     def download_file(
         self,
-        remote_filename: str,
-        local_filename: str,
+        remote_filename: str | os.PathLike[str],
+        local_filename: str | os.PathLike[str],
         chunk_size: int = 1 << 16,
         compute_sha1_checksum: bool = True,
     ) -> None:
@@ -154,6 +154,7 @@ class Client:
 
         """
         self._check_chunk_size(chunk_size)
+        remote_filename = os.fspath(remote_filename)
 
         sha1sum = "0"
         n_bytes_received = 0
@@ -203,7 +204,10 @@ class Client:
                 )
 
     def upload_file(
-        self, local_filename: str, remote_filename: str, chunk_size: int = 1 << 16
+        self,
+        local_filename: str | os.PathLike[str],
+        remote_filename: str | os.PathLike[str],
+        chunk_size: int = 1 << 16,
     ) -> None:
         """Upload a file to the server.
 
@@ -223,6 +227,7 @@ class Client:
 
         """
         self._check_chunk_size(chunk_size)
+        remote_filename = os.fspath(remote_filename)
 
         # prepare
         size_of_file_in_bytes = os.stat(local_filename)[stat.ST_SIZE]
@@ -268,7 +273,7 @@ class Client:
             self._log_progress("upload_file", response.progress)
 
 
-def _get_file_hash(filename: str, algorithm: str = "md5") -> str:
+def _get_file_hash(filename: str | os.PathLike[str], algorithm: str = "md5") -> str:
     """Get the hash checksum of a file.
 
     Parameters

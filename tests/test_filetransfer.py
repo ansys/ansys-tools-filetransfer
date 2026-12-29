@@ -94,3 +94,17 @@ def test_download(
         content_out = in_f.read()
 
     assert content_out == content
+
+
+def test_pathlike_filenames(server_channel, server_tmpdir, client_tmpdir):
+    """Round-trip a file using path objects for both local and remote names."""
+    source = client_tmpdir / "source.txt"
+    remote = server_tmpdir / f"remote_{secrets.token_hex(8)}.txt"
+    destination = client_tmpdir / "copy.txt"
+    source.write_bytes(b"file contents")
+
+    client = Client(server_channel)
+    client.upload_file(source, remote)
+    client.download_file(remote, destination)
+
+    assert destination.read_bytes() == source.read_bytes()
