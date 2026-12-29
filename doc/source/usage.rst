@@ -56,9 +56,14 @@ gRPC channel:
     channel = <create your gRPC channel here>
     client = ft.Client(channel=channel)
 
-Following instantiation, you can use the client to upload and download files:
+You can upload and download files using strings or path objects. For a remote
+path, use the path syntax of the server. For example, use ``PurePosixPath``
+for a Linux server even when the client runs on Windows.
 
 .. code-block:: python
 
-    client.upload_file(local_filename="file_local.txt", remote_filename="file_remote.txt")
-    client.download_file(remote_filename="file_remote.txt", local_filename="file_local_copy.txt")
+    from pathlib import Path, PurePosixPath
+
+    remote = PurePosixPath("file_remote.txt")
+    client.upload_file(local_filename=Path("file_local.txt"), remote_filename=remote)
+    client.download_file(remote_filename=remote, local_filename="file_local_copy.txt")
